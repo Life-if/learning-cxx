@@ -10,6 +10,10 @@ struct Tensor4D {
     Tensor4D(unsigned int const shape_[4], T const *data_) {
         unsigned int size = 1;
         // TODO: 填入正确的 shape 并计算 size
+        for(int i=0;i<4;++i){
+            shape[i]=shape_[i];
+            size = size* shape[i];
+        }
         data = new T[size];
         std::memcpy(data, data_, size * sizeof(T));
     }
@@ -28,6 +32,29 @@ struct Tensor4D {
     // 则 `this` 与 `others` 相加时，3 个形状为 `[1, 2, 1, 4]` 的子张量各自与 `others` 对应项相加。
     Tensor4D &operator+=(Tensor4D const &others) {
         // TODO: 实现单向广播的加法
+        unsigned int shape_all = shape[0]* shape[1]*shape[2]*shape[3];
+        for(unsigned int tmp=0;tmp<shape_all;++tmp){
+            // 找到一维目标所在的位置
+            unsigned int tmp_others = tmp;
+            unsigned int i3 = tmp_others%shape[3];
+            tmp_others /= shape[3];
+            unsigned int i2 = tmp_others%shape[2];
+            tmp_others /= shape[2];
+            unsigned int i1 = tmp_others%shape[1];
+            tmp_others /= shape[1];
+            unsigned int i0 = tmp_others;
+
+            // 查找对应位置目标坐标
+            unsigned int o0 = i0%others.shape[0];
+            unsigned int o1 = i1%others.shape[1];
+            unsigned int o2 = i2%others.shape[2];
+            unsigned int o3 = i3%others.shape[3];
+
+            unsigned int idx = ((o0*others.shape[1]+o1)*others.shape[2]+o2)*others.shape[3]+o3;
+            data[tmp]+=others.data[idx];
+
+        }
+
         return *this;
     }
 };
